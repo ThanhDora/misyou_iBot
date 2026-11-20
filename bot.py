@@ -22,6 +22,7 @@ from config import Config
 from plugins.web_support import web_server
 from plugins.file_rename import app
 from helper.utils import AdminLogHandler
+from helper.heartbeat import heartbeat_loop
 
 # Get logging configurations
 logging.basicConfig(
@@ -121,6 +122,9 @@ def main():
         else:
             await asyncio.gather(digital_instance.start())
         
+        # Heartbeat for hang watchdog (uses the already-started bot client).
+        asyncio.create_task(heartbeat_loop(digital_instance))
+
         # Idle mode start karo
         await idle()
         
